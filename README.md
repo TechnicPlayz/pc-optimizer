@@ -12,11 +12,27 @@ One button. Real work. Real numbers.
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 ![.NET 8](https://img.shields.io/badge/.NET-8-512BD4)
 
-[**⬇ Download**](https://github.com/TechnicPlayz/pc-optimizer/releases/latest) · [Report a bug](https://github.com/TechnicPlayz/pc-optimizer/issues/new?template=bug_report.md) · [Request a feature](https://github.com/TechnicPlayz/pc-optimizer/issues/new?template=feature_request.md)
+[**⬇ Download the installer**](https://github.com/TechnicPlayz/pc-optimizer/releases/latest) · [Report a bug](https://github.com/TechnicPlayz/pc-optimizer/issues/new?template=bug_report.md) · [Request a feature](https://github.com/TechnicPlayz/pc-optimizer/issues/new?template=feature_request.md)
 
 </div>
 
 ---
+
+## Download and install
+
+You don't need to build anything. Just download the installer and run it.
+
+1. Open the [**latest release**](https://github.com/TechnicPlayz/pc-optimizer/releases/latest).
+2. Under **Assets**, click **`VeloraPC-Setup-2.0.0.exe`**.
+3. Open the file you downloaded and follow the steps. Velora then appears in your Start menu.
+
+If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway**. This appears because the app isn't code-signed yet.
+
+**Don't want to install it?** Download **`VeloraPC.exe`** from the same page and open it. It runs without installing.
+
+Ignore the two *Source code* files. They're only for developers.
+
+Updates are built in: go to **Settings > Updates**, or use the banner on the home screen. Velora downloads the new installer, checks it, installs it and reopens.
 
 ## Why Velora
 
@@ -46,14 +62,6 @@ Most "PC boosters" invent scary scores and fake progress bars. Velora does the o
 - ✅ **No telemetry.** The only network request is the optional update check against this repo.
 - ✅ **Admin only when needed.** One clear prompt, with an explanation.
 
-## Download & install
-
-1. Open the [**latest release**](https://github.com/TechnicPlayz/pc-optimizer/releases/latest).
-2. Download **`VeloraPC-Setup-x.y.z.exe`** (installer + uninstaller) or **`VeloraPC.exe`** (portable).
-3. Run it. If Windows SmartScreen says *"Windows protected your PC"*, click **More info → Run anyway** (the app isn't code-signed yet).
-
-Updates are built in: **Settings → Updates**, or the banner on the Dashboard. Velora downloads the new installer, verifies its SHA-256, installs and reopens.
-
 ## Screenshots
 
 <p align="center">
@@ -77,7 +85,21 @@ Every progress bar shows a live 0-100% and the task being done. You can cancel a
 
 **Administrator rights:** if a boost would benefit from them (Windows health check, cleaning Windows' own folders), Velora explains why and offers to restart as administrator, continue without it, or cancel.
 
-## Build from source
+## Privacy
+
+Velora collects no telemetry and uploads nothing. Settings, history and logs live in `%LocalAppData%\VeloraPC`. See [PRIVACY.txt](PRIVACY.txt).
+
+## Support
+
+Found a problem? [Open an issue](https://github.com/TechnicPlayz/pc-optimizer/issues/new?template=bug_report.md). In the app, **Settings → Logs → Export logs** creates a file you can attach.
+
+## License
+
+Velora PC is free and open source under the [MIT License](LICENSE). Icons are from [Lucide](https://lucide.dev) ([ISC](THIRD-PARTY.txt)). The plain-English [User Agreement](EULA.txt) explains what the app does on your PC.
+
+## For developers
+
+Only needed if you want to change the code. To use Velora, [download the installer](#download-and-install) instead.
 
 Requires Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
@@ -89,7 +111,7 @@ Output: `publish\VeloraPC.exe`. To also build the installer, install [Inno Setup
 
 Or let GitHub do it: every push runs the **Build Velora PC** workflow and uploads the EXE and installer as artifacts. Pushing a tag like `v2.0.0` publishes them on the Releases page. Full walkthrough: [docs/GITHUB_GUIDE.md](docs/GITHUB_GUIDE.md).
 
-## Project structure
+### Project structure
 
 ```
 src/VeloraPC/
@@ -103,15 +125,3 @@ docs/          Banner and guides
 ```
 
 Editions: `Edition` in `src/VeloraPC/Core/Basics.cs` is the Free/Pro switch (everything is unlocked for now).
-
-## Privacy
-
-Velora collects no telemetry and uploads nothing. Settings, history and logs live in `%LocalAppData%\VeloraPC`. See [PRIVACY.txt](PRIVACY.txt).
-
-## Support
-
-Found a problem? [Open an issue](https://github.com/TechnicPlayz/pc-optimizer/issues/new?template=bug_report.md). In the app, **Settings → Logs → Export logs** creates a file you can attach.
-
-## License
-
-Velora PC is free and open source under the [MIT License](LICENSE). Icons are from [Lucide](https://lucide.dev) ([ISC](THIRD-PARTY.txt)). The plain-English [User Agreement](EULA.txt) explains what the app does on your PC.
