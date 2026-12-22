@@ -161,7 +161,8 @@ public static class Cleanup
                 "Websites may load a little slower the first time you revisit them.", true,
                 BrowserCacheRoots().ToArray()),
 
-            new("bin", "Recycle Bin", "Items you have already deleted.", "", true, Array.Empty<string>()),
+            new("bin", "Recycle Bin", "Items you have already deleted.",
+                "Off by default: once it is emptied, those files can't be restored.", false, Array.Empty<string>()),
 
             new("windows", "Safe Windows Cleanup",
                 "Error reports, crash dumps and already-installed update downloads.", "", true,

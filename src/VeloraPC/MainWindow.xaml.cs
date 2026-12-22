@@ -14,20 +14,20 @@ namespace VeloraPC;
 
 public partial class MainWindow : Window, IShell
 {
-    static readonly (string Key, string Emoji, string Label)[] NavItems =
+    static readonly (string Key, string Icon, string Label, string Group)[] NavItems =
     {
-        ("dashboard", "🏠", "Dashboard"),
-        ("ram",       "⚡", "RAM Boost"),
-        ("clean",     "🧹", "Storage Cleaner"),
-        ("game",      "🎮", "Game Boost"),
-        ("health",    "🩺", "PC Health"),
-        ("repair",    "🔧", "System Repair"),
-        ("history",   "🕘", "History"),
-        ("settings",  "⚙️", "Settings"),
+        ("dashboard", "home",     "Home",            ""),
+        ("ram",       "ram",      "RAM Boost",       "Speed"),
+        ("clean",     "clean",    "Storage Cleaner", "Speed"),
+        ("game",      "game",     "Game Boost",      "Speed"),
+        ("health",    "health",   "PC Health",       "Care"),
+        ("repair",    "repair",   "System Repair",   "Care"),
+        ("history",   "history",  "History",         "Velora"),
+        ("settings",  "settings", "Settings",        "Velora"),
     };
 
     readonly Dictionary<string, Button> navButtons = new();
-    readonly Dictionary<string, Border> navIndicators = new();
+    readonly Dictionary<string, Glyph> navIcons = new();
     PageView? current;
     string currentKey = "dashboard";
     Action<int>? closeModal;
@@ -118,51 +118,45 @@ public partial class MainWindow : Window, IShell
 
     void BuildSidebar()
     {
-        var brand = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 0) };
-        var logo = new Border { Width = 36, Height = 36, CornerRadius = new CornerRadius(10) };
-        logo.SetResourceReference(Border.BackgroundProperty, "AccentBrush");
-        var bolt = Ui.Icon("⚡", 18); bolt.HorizontalAlignment = HorizontalAlignment.Center;
-        logo.Child = bolt;
-        brand.Children.Add(logo);
-        var names = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(Ui.Text("Velora", 19, true, "TextBrush", Ui.Display));
-        var sub = Ui.Text("PC", 11, true, "MutedBrush"); sub.Margin = new Thickness(0, -2, 0, 0);
-        names.Children.Add(sub);
-        brand.Children.Add(names);
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 0) };
+        brand.Children.Add(Ui.Mark(30));
+        var name = Ui.Text("Velora", 17.5, true, "TextBrush", Ui.Display);
+        name.Margin = new Thickness(11, 0, 0, 0);
+        name.VerticalAlignment = VerticalAlignment.Center;
+        brand.Children.Add(name);
         BrandPanel.Children.Add(brand);
 
-        int delay = 60;
-        foreach (var (key, emoji, label) in NavItems)
+        string group = "";
+        foreach (var (key, icon, label, section) in NavItems)
         {
-            var indicator = new Border
+            if (section != group)
             {
-                Width = 3, Height = 18, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 9, 0),
-                Opacity = 0, VerticalAlignment = VerticalAlignment.Center
-            };
-            indicator.SetResourceReference(Border.BackgroundProperty, "AccentBrush");
+                group = section;
+                var h = Ui.Text(section, 12, false, "MutedBrush");
+                h.Margin = new Thickness(11, 18, 0, 5);
+                NavPanel.Children.Add(h);
+            }
 
             var row = new StackPanel { Orientation = Orientation.Horizontal };
-            row.Children.Add(indicator);
-            var ic = Ui.Icon(emoji, 16); ic.Width = 26;
+            var ic = Ui.Icon(icon, 17);
             row.Children.Add(ic);
-            row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(11, 0, 0, 0) });
 
-            var b = new Button { Content = row, Margin = new Thickness(0, 2, 0, 2) };
+            var b = new Button { Content = row, Margin = new Thickness(0, 1, 0, 1) };
+            System.Windows.Automation.AutomationProperties.SetName(b, label);
             b.SetResourceReference(StyleProperty, "NavButton");
             var k = key;
             b.Click += (_, _) => Navigate(k);
             navButtons[key] = b;
-            navIndicators[key] = indicator;
+            navIcons[key] = ic;
             NavPanel.Children.Add(b);
-            Ui.FadeIn(b, 360, 10, delay);
-            delay += 45;
         }
 
         if (!Admin.IsAdmin)
         {
             var sp = new StackPanel();
             sp.Children.Add(Ui.Text("Standard mode", 13, true));
-            var d = Ui.Text("Repair tools need administrator access.", 12, false, "MutedBrush");
+            var d = Ui.Text("Repair tools need administrator access.", 12.5, false, "MutedBrush");
             d.Margin = new Thickness(0, 3, 0, 8);
             sp.Children.Add(d);
             sp.Children.Add(Ui.Btn("Restart as admin", () => _ = EnsureAdminAsync(
@@ -171,10 +165,15 @@ public partial class MainWindow : Window, IShell
         }
         else
         {
-            BottomPanel.Children.Add(Ui.Text("✓ Administrator mode", 12.5, true, "GoodBrush"));
+            var on = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(11, 0, 0, 0) };
+            on.Children.Add(Ui.Icon("shield", 15, "GoodBrush"));
+            var at = Ui.Text("Administrator mode", 12.5);
+            at.Margin = new Thickness(8, 0, 0, 0);
+            on.Children.Add(at);
+            BottomPanel.Children.Add(on);
         }
-        var ver = Ui.Text($"Version {Branding.VersionText}", 11.5, false, "MutedBrush");
-        ver.Margin = new Thickness(4, 10, 0, 0);
+        var ver = Ui.Text($"Version {Branding.VersionText}", 12, false, "MutedBrush");
+        ver.Margin = new Thickness(11, 10, 0, 0);
         BottomPanel.Children.Add(ver);
     }
 
@@ -185,9 +184,8 @@ public partial class MainWindow : Window, IShell
         {
             bool sel = k == active;
             b.SetResourceReference(Control.BackgroundProperty, sel ? "NavSelectedBrush" : "SidebarBrush");
-            b.SetResourceReference(Control.ForegroundProperty, sel ? "AccentBrush" : "TextBrush");
-            navIndicators[k].BeginAnimation(OpacityProperty,
-                new DoubleAnimation(sel ? 1 : 0, TimeSpan.FromMilliseconds(260)) { EasingFunction = Ui.Ease });
+            b.SetResourceReference(Control.ForegroundProperty, sel ? "TextBrush" : "MutedBrush");
+            navIcons[k].SetBrush(sel ? "AccentBrush" : "MutedBrush");
         }
     }
 
@@ -225,19 +223,8 @@ public partial class MainWindow : Window, IShell
         current = view;
         PageHost.Content = view;
 
-        // macOS-style entrance: fade + gentle rise + tiny scale, with a smooth deceleration
-        var scale = new ScaleTransform(0.985, 0.985);
-        var move = new TranslateTransform(0, 18);
-        var group = new TransformGroup();
-        group.Children.Add(scale);
-        group.Children.Add(move);
-        view.RenderTransformOrigin = new Point(0.5, 0.2);
-        view.RenderTransform = group;
-        view.Opacity = 0;
-        view.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300)) { EasingFunction = Ui.Ease });
-        move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(18, 0, TimeSpan.FromMilliseconds(560)) { EasingFunction = Ui.Ease });
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.985, 1, TimeSpan.FromMilliseconds(560)) { EasingFunction = Ui.Ease });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.985, 1, TimeSpan.FromMilliseconds(560)) { EasingFunction = Ui.Ease });
+        if (Ui.Motion)
+            view.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = Ui.Ease });
 
         view.OnShown();
     }
@@ -281,12 +268,12 @@ public partial class MainWindow : Window, IShell
         }
         panel.Children.Add(row);
 
-        var card = Ui.Card(panel, 28, 18);
+        var card = Ui.Card(panel, 28, 16);
         card.Width = options.Length > 2 ? 640 : 460;
         card.HorizontalAlignment = HorizontalAlignment.Center;
         card.VerticalAlignment = VerticalAlignment.Center;
         card.RenderTransformOrigin = new Point(0.5, 0.5);
-        var scale = new ScaleTransform(0.92, 0.92);
+        var scale = new ScaleTransform(0.97, 0.97);
         card.RenderTransform = scale;
 
         Overlay.Children.Clear();
@@ -294,9 +281,9 @@ public partial class MainWindow : Window, IShell
         Overlay.Visibility = Visibility.Visible;
         Overlay.Opacity = 0;
         Overlay.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
-        var spring = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.4 };
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.92, 1, TimeSpan.FromMilliseconds(340)) { EasingFunction = spring });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.92, 1, TimeSpan.FromMilliseconds(340)) { EasingFunction = spring });
+        var spring = Ui.Ease;
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = spring });
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = spring });
 
         closeModal = Close;
         void Close(int result)
@@ -337,17 +324,17 @@ public partial class MainWindow : Window, IShell
             _ => "AccentBrush"
         };
 
-        var accent = new Border { Width = 4, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 12, 0) };
-        accent.SetResourceReference(Border.BackgroundProperty, brush);
         var content = new StackPanel { Orientation = Orientation.Horizontal };
-        content.Children.Add(accent);
+        var mark = Ui.Icon(kind switch { ToastKind.Success => "check", ToastKind.Info => "boost", _ => "warn" }, 18, brush);
+        mark.Margin = new Thickness(0, 0, 11, 0);
+        content.Children.Add(mark);
         var text = Ui.Text(message, 13.5);
         text.MaxWidth = 340;
         content.Children.Add(text);
 
         var card = Ui.Card(content, 14, 12);
         card.Margin = new Thickness(0, 8, 0, 0);
-        card.Effect = new DropShadowEffect { BlurRadius = 20, ShadowDepth = 3, Opacity = 0.4, Color = Colors.Black };
+        card.Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 4, Opacity = ThemeService.IsDark ? 0.45 : 0.14, Color = Colors.Black };
         ToastHost.Children.Add(card);
         Ui.FadeIn(card, 300, 16);
 
@@ -380,6 +367,10 @@ public partial class MainWindow : Window, IShell
             if (hwnd == IntPtr.Zero) return;
             int dark = ThemeService.IsDark ? 1 : 0;
             Native.DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
+            // Windows 11: paint the title bar the same colour as the app (older versions ignore this)
+            var c = ((SolidColorBrush)Ui.Res("BgBrush")).Color;
+            int caption = c.R | c.G << 8 | c.B << 16;
+            Native.DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int));
         }
         catch { }
     }

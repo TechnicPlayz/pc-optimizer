@@ -4,16 +4,16 @@ GitHub does three jobs for you: **stores the code**, **builds the EXE + installe
 
 ---
 
-## Updating an existing repo to a new version (e.g. 1.0.1)
+## Updating an existing repo to a new version (e.g. 2.0.0)
 
-1. Unzip `VeloraPC-1.0.1-GitHub-Package.zip`.
+1. Unzip `VeloraPC-2.0.0-GitHub-Package.zip`.
 2. On GitHub open your repo, click **Add file > Upload files**.
 3. Drag in **everything** from the unzipped folder (including the hidden `.github` folder). GitHub replaces files that already exist and adds the new ones (such as `LICENSE`).
-4. Scroll down, type a message like `Velora PC 1.0.1`, click **Commit changes**.
+4. Scroll down, type a message like `Velora PC 2.0.0`, click **Commit changes**.
 5. Open the **Actions** tab and wait for the green tick (about 3 minutes).
-6. Go to **Releases > Draft a new release**, choose tag **`v1.0.1`** (Create new tag), title `Velora PC 1.0.1`, paste the notes from `CHANGELOG.md`, make sure **Set as the latest release** is ticked, click **Publish release**.
-7. Wait about 3 minutes, refresh: `VeloraPC.exe` and `VeloraPC-Setup-1.0.1.exe` appear under **Assets**.
-8. Test the update path: on a PC with 1.0.0 installed open **Settings > Updates > Check for updates**. It should offer 1.0.1.
+6. Go to **Releases > Draft a new release**, choose tag **`v2.0.0`** (Create new tag), title `Velora PC 2.0.0`, paste the notes from `CHANGELOG.md`, make sure **Set as the latest release** is ticked, click **Publish release**.
+7. Wait about 3 minutes, refresh: `VeloraPC.exe` and `VeloraPC-Setup-2.0.0.exe` appear under **Assets**.
+8. Test the update path: on a PC with 1.0.0 installed open **Settings > Updates > Check for updates**. It should offer 2.0.0.
 
 ---
 

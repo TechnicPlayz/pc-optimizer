@@ -96,6 +96,7 @@ public sealed class Settings
     public bool StartWithWindows { get; set; }
     public bool Notifications { get; set; } = true;          // in-app notifications
     public bool ConfirmCleanup { get; set; }                 // ask before cleaning / boosting
+    public bool BoostEmptiesBin { get; set; }                // off: emptying the bin is permanent
     public bool AutoMaintenance { get; set; }
     public bool AutoCheckUpdates { get; set; } = true;
     public bool OnboardingDone { get; set; }

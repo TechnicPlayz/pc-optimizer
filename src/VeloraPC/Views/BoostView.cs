@@ -14,11 +14,11 @@ public sealed class BoostView : PageView
 {
     static bool adminPromptShown;   // ask once per app session, not on every boost
 
-    readonly CircularProgress ring = new() { Width = 200, Height = 200, Thickness = 12 };
-    readonly TextBlock pct = Ui.Text("0%", 40, true, "TextBrush", Ui.Display);
-    readonly TextBlock heading = Ui.Text("Optimizing your PC...", 24, true, "TextBrush", Ui.Display);
+    readonly Dial ring = new() { Width = 264, Height = 264 };
+    readonly TextBlock pct = Ui.Text("0%", 52, true, "TextBrush", Ui.Display);
+    readonly TextBlock heading = Ui.Text("Boosting your PC", 28, true, "TextBrush", Ui.Display);
     readonly TextBlock taskText = Ui.Text("Getting ready…", 14, false, "MutedBrush");
-    readonly List<(TextBlock Icon, TextBlock Detail)> rows = new();
+    readonly List<(Border Slot, TextBlock Detail)> rows = new();
     readonly Button cancel;
     CancellationTokenSource? cts;
     bool started;
@@ -27,67 +27,70 @@ public sealed class BoostView : PageView
 
     public BoostView() : base(null, null)
     {
-        cancel = Ui.Btn("CANCEL", () => { cts?.Cancel(); }, "SecondaryButton", 140);
+        cancel = Ui.Btn("Cancel", () => { cts?.Cancel(); }, "SecondaryButton", 140);
         BuildRunning();
     }
 
     void BuildRunning()
     {
         Body.Children.Clear();
-        var center = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0) };
+        heading.Margin = new Thickness(0, 0, 0, 2);
+        Body.Children.Add(heading);
+        Body.Children.Add(Ui.Text("Every step is real work. Anything your PC doesn't need is skipped.", 14.5, false, "MutedBrush"));
 
-        var tag = Ui.Text("🚀 ULTRA ULTRA FAST PC", 14, true, "AccentBrush");
-        tag.HorizontalAlignment = HorizontalAlignment.Center;
-        center.Children.Add(tag);
+        var g = new Grid { Margin = new Thickness(0, 30, 0, 0) };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        g.ColumnDefinitions.Add(new ColumnDefinition());
 
-        heading.HorizontalAlignment = HorizontalAlignment.Center;
-        heading.Margin = new Thickness(0, 8, 0, 24);
-        center.Children.Add(heading);
-
-        var ringHost = new Grid { Width = 200, Height = 200, HorizontalAlignment = HorizontalAlignment.Center };
-        ringHost.Children.Add(ring);
+        var left = new StackPanel { Width = 264, Margin = new Thickness(0, 0, 40, 0) };
+        var face = new Grid { Width = 264, Height = 264 };
+        face.Children.Add(ring);
         pct.HorizontalAlignment = HorizontalAlignment.Center;
         pct.VerticalAlignment = VerticalAlignment.Center;
-        ringHost.Children.Add(pct);
-        center.Children.Add(ringHost);
-
-        taskText.HorizontalAlignment = HorizontalAlignment.Center;
+        face.Children.Add(pct);
+        left.Children.Add(face);
         taskText.TextAlignment = TextAlignment.Center;
-        taskText.MaxWidth = 460;
-        taskText.Margin = new Thickness(0, 18, 0, 0);
-        center.Children.Add(taskText);
+        taskText.MinHeight = 40;
+        left.Children.Add(taskText);
+        cancel.HorizontalAlignment = HorizontalAlignment.Center;
+        cancel.Margin = new Thickness(0, 14, 0, 0);
+        left.Children.Add(cancel);
+        g.Children.Add(left);
 
-        var list = new StackPanel { Width = 460 };
+        var list = new StackPanel();
         rows.Clear();
         foreach (var title in BoostService.StepTitles)
         {
-            var g = new Grid { Margin = new Thickness(0, 7, 0, 7) };
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            var icon = Ui.Text("○", 16, true, "MutedBrush");
-            icon.TextWrapping = TextWrapping.NoWrap;
+            var line = new Grid { Margin = new Thickness(0, 10, 0, 10) };
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(32) });
+            line.ColumnDefinitions.Add(new ColumnDefinition());
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var slot = new Border { Child = Dot("TrackBrush") };
             var name = Ui.Text(title, 14.5);
             Grid.SetColumn(name, 1);
-            var detail = Ui.Text("", 12.5, false, "MutedBrush");
+            var detail = Ui.Text("", 13, false, "MutedBrush");
             detail.TextAlignment = TextAlignment.Right;
-            detail.MaxWidth = 190;
+            detail.VerticalAlignment = VerticalAlignment.Center;
+            detail.MaxWidth = 170;
             Grid.SetColumn(detail, 2);
-
-            g.Children.Add(icon); g.Children.Add(name); g.Children.Add(detail);
-            list.Children.Add(g);
-            rows.Add((icon, detail));
+            line.Children.Add(slot); line.Children.Add(name); line.Children.Add(detail);
+            list.Children.Add(line);
+            rows.Add((slot, detail));
         }
-        var card = Ui.Card(list, 18, 16);
-        card.Margin = new Thickness(0, 24, 0, 0);
-        center.Children.Add(card);
+        var card = Ui.Card(list, 22);
+        card.VerticalAlignment = VerticalAlignment.Top;
+        Grid.SetColumn(card, 1);
+        g.Children.Add(card);
+        Body.Children.Add(g);
+        Ui.FadeIn(g);
+    }
 
-        cancel.HorizontalAlignment = HorizontalAlignment.Center;
-        cancel.Margin = new Thickness(0, 22, 0, 0);
-        center.Children.Add(cancel);
-        Body.Children.Add(center);
-        Ui.FadeIn(card, 360, 16, 120);
+    static Border Dot(string brush)
+    {
+        var d = new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        d.SetResourceReference(Border.BackgroundProperty, brush);
+        return d;
     }
 
     public override void OnShown()
@@ -126,8 +129,8 @@ public sealed class BoostView : PageView
 
         if (Config.Current.ConfirmCleanup)
         {
-            bool ok = await App.Shell.Confirm("Start ULTRA ULTRA FAST PC?",
-                "Velora will clean temporary files and empty the Recycle Bin, free memory, check Windows health and apply " +
+            bool ok = await App.Shell.Confirm("Start Ultra Ultra Fast PC?",
+                "Velora will clean temporary files, free memory, check Windows health and apply " +
                 "safe settings. Your personal files are never touched.", "Start boost", "Cancel");
             if (!ok) { App.Shell.Navigate("dashboard"); return; }
         }
@@ -153,36 +156,20 @@ public sealed class BoostView : PageView
     void OnEvent(BoostEvent e)
     {
         if (e.Step < 0 || e.Step >= rows.Count) return;
-        var (icon, detail) = rows[e.Step];
+        var (slot, detail) = rows[e.Step];
 
         switch (e.State)
         {
-            case StepState.Running:
-                icon.Text = "●"; Ui.Fg(icon, "AccentBrush");
-                icon.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.3, TimeSpan.FromMilliseconds(600))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-                break;
-            case StepState.Done:
-                Settle(icon, "✓", "GoodBrush"); break;
-            case StepState.Skipped:
-                Settle(icon, "–", "MutedBrush"); break;
-            case StepState.Failed:
-                Settle(icon, "!", "BadBrush"); break;
+            case StepState.Running: slot.Child = Ui.Spinner(18); ((FrameworkElement)slot.Child).HorizontalAlignment = HorizontalAlignment.Left; break;
+            case StepState.Done: slot.Child = Ui.Icon("check", 18, "GoodBrush"); break;
+            case StepState.Skipped: slot.Child = Ui.Icon("minus", 18); break;
+            case StepState.Failed: slot.Child = Ui.Icon("warn", 18, "BadBrush"); break;
         }
         if (e.Detail.Length > 0) detail.Text = e.Detail;
         if (e.Task != null) taskText.Text = e.Task;
 
-        ring.BeginAnimation(CircularProgress.ValueProperty,
-            new DoubleAnimation(e.Overall, TimeSpan.FromMilliseconds(350)) { EasingFunction = Ui.Ease });
+        ring.To(e.Overall, 350);
         pct.Text = $"{e.Overall * 100:0}%";
-    }
-
-    static void Settle(TextBlock icon, string glyph, string brush)
-    {
-        icon.BeginAnimation(OpacityProperty, null);
-        icon.Opacity = 1;
-        icon.Text = glyph;
-        Ui.Fg(icon, brush);
     }
 
     // ---------------- Results ----------------
@@ -190,34 +177,17 @@ public sealed class BoostView : PageView
     void ShowResults(BoostResult r)
     {
         Body.Children.Clear();
-        var c = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 720, Margin = new Thickness(0, 10, 0, 0) };
-
-        var badge = new Border { Width = 84, Height = 84, CornerRadius = new CornerRadius(42), HorizontalAlignment = HorizontalAlignment.Center,
-            RenderTransformOrigin = new Point(0.5, 0.5) };
-        badge.SetResourceReference(Border.BackgroundProperty, r.Cancelled ? "WarnBrush" : "GoodBrush");
-        var mark = new TextBlock { Text = r.Cancelled ? "■" : "✓", FontSize = 40, FontWeight = FontWeights.Bold, Foreground = Brushes.White,
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        badge.Child = mark;
-        var scale = new ScaleTransform(0.3, 0.3);
-        badge.RenderTransform = scale;
-        var pop = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.6 };
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.3, 1, TimeSpan.FromMilliseconds(520)) { EasingFunction = pop });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.3, 1, TimeSpan.FromMilliseconds(520)) { EasingFunction = pop });
-        c.Children.Add(badge);
-
-        var title = Ui.Text(r.Cancelled ? "BOOST CANCELLED" : "⚡ BOOST COMPLETE", 30, true, "TextBrush", Ui.Display);
-        title.HorizontalAlignment = HorizontalAlignment.Center;
-        title.Margin = new Thickness(0, 18, 0, 4);
+        var c = new StackPanel();
+        var title = Ui.Text(r.Cancelled ? "Boost stopped" : "Boost complete", 34, true, "TextBrush", Ui.Display);
         c.Children.Add(title);
-        var sub = Ui.Text(r.Cancelled ? "Stopped safely. Anything already finished was kept." : "Here's what changed on your PC.", 14.5, false, "MutedBrush");
-        sub.HorizontalAlignment = HorizontalAlignment.Center;
-        sub.Margin = new Thickness(0, 0, 0, 24);
+        var sub = Ui.Text(r.Cancelled ? "Anything that had already finished was kept." : "Here's what changed, measured on your PC.", 14.5, false, "MutedBrush");
+        sub.Margin = new Thickness(0, 4, 0, 24);
         c.Children.Add(sub);
 
         var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(-6, 0, -6, 0) };
         var t1 = Tile(Fmt.Bytes(r.BytesCleaned), "cleaned", null);
         var t2 = Tile(Fmt.Bytes(r.MemoryFreed), "memory freed", null);
-        var t3 = Tile(r.TasksCompleted.ToString(), "maintenance tasks completed", null);
+        var t3 = Tile(r.TasksCompleted.ToString(), r.TasksCompleted == 1 ? "task completed" : "tasks completed", null);
         var t4 = Tile(r.Problems.ToString(), r.Problems == 1 ? "problem found" : "problems found", r.Problems == 0 ? "GoodBrush" : "WarnBrush");
         int delay = 120;
         foreach (var t in new[] { t1, t2, t3, t4 }) { tiles.Children.Add(t); Ui.FadeIn(t, 360, 18, delay); delay += 90; }
@@ -227,14 +197,14 @@ public sealed class BoostView : PageView
         did.Children.Add(Ui.Text("What we did", 16, true, "TextBrush", Ui.Display));
         foreach (var (state, text) in r.Lines)
         {
-            var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 11, 0, 0) };
             var (glyph, brush) = state switch
             {
-                StepState.Done => ("✓", "GoodBrush"),
-                StepState.Skipped => ("–", "MutedBrush"),
-                _ => ("!", "BadBrush")
+                StepState.Done => ("check", "GoodBrush"),
+                StepState.Skipped => ("minus", "MutedBrush"),
+                _ => ("warn", "BadBrush")
             };
-            var g = Ui.Text(glyph, 14, true, brush); g.Width = 22; g.TextWrapping = TextWrapping.NoWrap;
+            var g = Ui.Icon(glyph, 17, brush); g.Width = 30;
             line.Children.Add(g);
             var tx = Ui.Text(text, 13.5, false, state == StepState.Skipped ? "MutedBrush" : "TextBrush");
             tx.MaxWidth = 600;
@@ -243,7 +213,7 @@ public sealed class BoostView : PageView
         }
         foreach (var note in r.Notes)
         {
-            var n = Ui.Text("ⓘ " + note, 13, false, "WarnBrush");
+            var n = Ui.Text(note, 13.5, false, "WarnBrush");
             n.Margin = new Thickness(0, 12, 0, 0);
             did.Children.Add(n);
         }
@@ -257,11 +227,11 @@ public sealed class BoostView : PageView
         details.Visibility = Visibility.Collapsed;
         c.Children.Add(details);
 
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 24, 0, 0) };
-        var vd = Ui.Btn("VIEW DETAILS", () => details.Visibility = details.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible, "SecondaryButton", 160);
-        vd.Margin = new Thickness(0, 0, 12, 0);
-        buttons.Children.Add(vd);
-        buttons.Children.Add(Ui.Btn("DONE", () => App.Shell.Navigate("dashboard"), "PrimaryButton", 160));
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 22, 0, 0) };
+        var done = Ui.Btn("Done", () => App.Shell.Navigate("dashboard"), "PrimaryButton", 130);
+        done.Margin = new Thickness(0, 0, 10, 0);
+        buttons.Children.Add(done);
+        buttons.Children.Add(Ui.Btn("View details", () => details.Visibility = details.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible, "SecondaryButton"));
         c.Children.Add(buttons);
 
         Body.Children.Add(c);
@@ -270,13 +240,11 @@ public sealed class BoostView : PageView
 
     static Border Tile(string value, string label, string? brush)
     {
-        var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-        var v = Ui.Text(value, 26, true, brush ?? "TextBrush", Ui.Display);
-        v.TextAlignment = TextAlignment.Center;
+        var sp = new StackPanel();
+        var v = Ui.Text(value, 28, true, brush ?? "TextBrush", Ui.Display);
         var l = Ui.Text(label, 12.5, false, "MutedBrush");
-        l.TextAlignment = TextAlignment.Center;
         sp.Children.Add(v); sp.Children.Add(l);
-        var card = Ui.Card(sp, 16, 16, hover: true);
+        var card = Ui.Card(sp, 20);
         card.Margin = new Thickness(6);
         return card;
     }

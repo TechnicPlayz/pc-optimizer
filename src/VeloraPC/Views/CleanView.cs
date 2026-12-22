@@ -19,7 +19,7 @@ public sealed class CleanView : PageView
     Button? cleanBtn;
     bool active;
 
-    public CleanView() : base("🧹 Storage Cleaner", "Scan first, review what's found, then clean. Personal files are never touched.")
+    public CleanView() : base("Storage Cleaner", "Scan first, review what's found, then clean. Personal files are never touched.")
     {
         Body.Children.Add(host);
     }
@@ -44,7 +44,7 @@ public sealed class CleanView : PageView
         sp.Children.Add(Ui.Card(row, 22, 16));
         if (cancel != null)
         {
-            var b = Ui.Btn("CANCEL", cancel, "SecondaryButton", 130);
+            var b = Ui.Btn("Cancel", cancel, "SecondaryButton", 130);
             b.HorizontalAlignment = HorizontalAlignment.Center;
             b.Margin = new Thickness(0, 18, 0, 0);
             sp.Children.Add(b);
@@ -116,7 +116,7 @@ public sealed class CleanView : PageView
         var root = new StackPanel();
 
         var head = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };
-        totalText = Ui.Text("", 46, true, "TextBrush", Ui.Display);
+        totalText = Ui.Text("", 44, true, "TextBrush", Ui.Display);
         head.Children.Add(totalText);
         head.Children.Add(Ui.Text("can be freed", 15, false, "MutedBrush"));
         root.Children.Add(head);
@@ -146,7 +146,7 @@ public sealed class CleanView : PageView
             info.Children.Add(desc);
             if (c.Note.Length > 0)
             {
-                var note = Ui.Text("ⓘ " + c.Note, 12.5, false, "WarnBrush");
+                var note = Ui.Text(c.Note, 12.5, false, "WarnBrush");
                 note.Margin = new Thickness(0, 4, 0, 0);
                 info.Children.Add(note);
             }
@@ -181,21 +181,24 @@ public sealed class CleanView : PageView
             size.VerticalAlignment = VerticalAlignment.Top;
             size.Margin = new Thickness(16, 0, 0, 0);
 
-            var left = new StackPanel { Orientation = Orientation.Horizontal };
+            var left = new Grid();
+            left.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            left.ColumnDefinitions.Add(new ColumnDefinition());
+            Grid.SetColumn(info, 1);
             left.Children.Add(sw);
             left.Children.Add(info);
 
-            var card = Ui.Card(Ui.Row(left, size), 20, 16, hover: true);
+            var card = Ui.Card(Ui.Row(left, size), 20, 16);
             card.Margin = new Thickness(0, 0, 0, 12);
             root.Children.Add(card);
             Ui.FadeIn(card, 340, 14, idx * 70);
         }
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
-        cleanBtn = Ui.Btn("CLEAN NOW", () => _ = CleanAsync(), "PrimaryButton", 180);
+        cleanBtn = Ui.Btn("Clean now", () => _ = CleanAsync(), "PrimaryButton", 180);
         cleanBtn.Margin = new Thickness(0, 0, 12, 0);
         actions.Children.Add(cleanBtn);
-        actions.Children.Add(Ui.Btn("RESCAN", () => _ = ScanAsync(), "SecondaryButton", 140));
+        actions.Children.Add(Ui.Btn("Scan again", () => _ = ScanAsync(), "SecondaryButton", 140));
         root.Children.Add(actions);
 
         if (!Admin.IsAdmin)
@@ -265,7 +268,7 @@ public sealed class CleanView : PageView
     void ShowDone(CleanResult res)
     {
         var sp = new StackPanel { Margin = new Thickness(0, 30, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 520 };
-        var ok = Ui.Text("✓", 54, true, "GoodBrush"); ok.HorizontalAlignment = HorizontalAlignment.Center;
+        var ok = Ui.Icon("check", 54, "GoodBrush"); ok.HorizontalAlignment = HorizontalAlignment.Center;
         sp.Children.Add(ok);
         var big = Ui.Text($"{Fmt.Bytes(res.Bytes)} cleaned", 34, true, "TextBrush", Ui.Display);
         big.HorizontalAlignment = HorizontalAlignment.Center;
@@ -290,7 +293,7 @@ public sealed class CleanView : PageView
             sp.Children.Add(b2);
         }
 
-        var b = Ui.Btn("SCAN AGAIN", () => _ = ScanAsync(), "PrimaryButton", 170);
+        var b = Ui.Btn("Scan again", () => _ = ScanAsync(), "PrimaryButton", 170);
         b.HorizontalAlignment = HorizontalAlignment.Center;
         sp.Children.Add(b);
         Show(sp);

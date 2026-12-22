@@ -19,20 +19,20 @@ public sealed class RamView : PageView
     DispatcherTimer? timer;
     bool running;
 
-    public RamView() : base("⚡ RAM Boost", "Free available memory and reduce unnecessary memory usage.")
+    public RamView() : base("RAM Boost", "Free available memory and reduce unnecessary memory usage.")
     {
         var sp = new StackPanel();
-        sp.Children.Add(Ui.Text("MEMORY RIGHT NOW", 11.5, true, "MutedBrush"));
+        sp.Children.Add(Ui.Text("Memory in use right now", 13, false, "MutedBrush"));
         nowVal.Margin = new Thickness(0, 6, 0, 2);
         sp.Children.Add(nowVal);
         sp.Children.Add(nowSub);
         bar.Margin = new Thickness(0, 16, 0, 20);
         sp.Children.Add(bar);
 
-        boost = Ui.Btn("BOOST RAM", () => _ = RunAsync(), "PrimaryButton", 180);
+        boost = Ui.Btn("Boost RAM", () => _ = RunAsync(), "PrimaryButton", 180);
         boost.HorizontalAlignment = HorizontalAlignment.Left;
         sp.Children.Add(boost);
-        var card = Ui.Card(sp, 26, 18, hover: true);
+        var card = Ui.Card(sp, 26, 18);
         Body.Children.Add(card);
         Ui.FadeIn(card, 340, 14);
         Body.Children.Add(resultHost);
@@ -99,7 +99,7 @@ public sealed class RamView : PageView
         {
             running = false;
             boost.IsEnabled = true;
-            boost.Content = "BOOST RAM";
+            boost.Content = "Boost RAM";
             Refresh();
         }
     }
@@ -108,8 +108,8 @@ public sealed class RamView : PageView
     {
         resultHost.Children.Clear();
         var g = new UniformGrid { Columns = 2, Margin = new Thickness(-6, 0, -6, 0) };
-        var before = Compare("BEFORE", $"{Fmt.Gb(r.UsedBefore)} GB used", "MutedBrush");
-        var after = Compare("AFTER", $"{Fmt.Gb(r.UsedAfter)} GB used", r.UsedAfter < r.UsedBefore ? "GoodBrush" : "TextBrush");
+        var before = Compare("Before", $"{Fmt.Gb(r.UsedBefore)} GB used", "MutedBrush");
+        var after = Compare("After", $"{Fmt.Gb(r.UsedAfter)} GB used", r.UsedAfter < r.UsedBefore ? "GoodBrush" : "TextBrush");
         g.Children.Add(before);
         g.Children.Add(after);
         resultHost.Children.Add(g);
@@ -128,11 +128,11 @@ public sealed class RamView : PageView
     static Border Compare(string label, string value, string brush)
     {
         var sp = new StackPanel();
-        sp.Children.Add(Ui.Text(label, 11.5, true, "MutedBrush"));
+        sp.Children.Add(Ui.Text(label, 13, false, "MutedBrush"));
         var v = Ui.Text(value, 24, true, brush, Ui.Display);
         v.Margin = new Thickness(0, 6, 0, 0);
         sp.Children.Add(v);
-        var c = Ui.Card(sp, 20, 16, hover: true);
+        var c = Ui.Card(sp, 20, 16);
         c.Margin = new Thickness(6);
         return c;
     }

@@ -8,8 +8,8 @@ Source code: https://github.com/TechnicPlayz/pc-optimizer
 
 1. WHAT VELORA DOES TO YOUR PC
 
-  - Deletes temporary files, browser caches and Recycle Bin contents, but only
-    from a fixed list of system cache locations. It never touches your
+  - Deletes temporary files and browser caches, but only from a fixed list of
+    system cache locations. The Recycle Bin is emptied only if you switch that on. It never touches your
     Documents, Desktop, Downloads, Pictures, Music or Videos.
   - Frees memory that apps are not using. No program is closed.
   - Changes a few Windows settings (Game Mode, Game Bar capture, power plan).

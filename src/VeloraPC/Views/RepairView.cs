@@ -12,6 +12,7 @@ public sealed class RepairView : PageView
     {
         public ProgressRow Progress = new(8) { Visibility = Visibility.Collapsed };
         public TextBlock Status = Ui.Text("", 13, false, "MutedBrush");
+        public CardParts() { Status.Visibility = Visibility.Collapsed; }
         public Button Run = null!;
         public Button Toggle = null!;
         public StackPanel Details = new() { Visibility = Visibility.Collapsed };
@@ -21,7 +22,7 @@ public sealed class RepairView : PageView
     CancellationTokenSource? cts;
     RepairKind? running;
 
-    public RepairView() : base("🔧 System Repair", "Check and repair Windows itself. These tools make no changes unless you run a repair.")
+    public RepairView() : base("System Repair", "Check and repair Windows itself. These tools make no changes unless you run a repair.")
     {
         if (!Admin.IsAdmin)
         {
@@ -75,11 +76,11 @@ public sealed class RepairView : PageView
         info.Children.Add(p.Details);
 
         var k = kind;
-        p.Run = Ui.Btn("RUN", () => _ = ToggleAsync(k), "PrimaryButton", 120);
+        p.Run = Ui.Btn("Run", () => _ = ToggleAsync(k), "SecondaryButton", 120);
         p.Run.VerticalAlignment = VerticalAlignment.Top;
         p.Run.Margin = new Thickness(20, 0, 0, 0);
 
-        var card = Ui.Card(Ui.Row(info, p.Run), 22, 16, hover: true);
+        var card = Ui.Card(Ui.Row(info, p.Run), 22, 16);
         card.Margin = new Thickness(0, 0, 0, 12);
         return card;
     }
@@ -96,13 +97,14 @@ public sealed class RepairView : PageView
         cts = new CancellationTokenSource();
         var p = parts[kind];
         foreach (var kv in parts) if (kv.Key != kind) kv.Value.Run.IsEnabled = false;
-        p.Run.Content = "CANCEL";
+        p.Run.Content = "Cancel";
         p.Run.SetResourceReference(StyleProperty, "SecondaryButton");
         p.Progress.Reset("Starting…");
         p.Progress.Visibility = Visibility.Visible;
         p.Details.Visibility = Visibility.Collapsed;
         p.Details.Children.Clear();
         p.Toggle.Visibility = Visibility.Collapsed;
+        p.Status.Visibility = Visibility.Visible;
         p.Status.Text = "This can take a while. You can keep using your PC.";
         Ui.Fg(p.Status, "MutedBrush");
 
@@ -146,8 +148,8 @@ public sealed class RepairView : PageView
         {
             running = null;
             foreach (var kv in parts) kv.Value.Run.IsEnabled = true;
-            p.Run.Content = "RUN";
-            p.Run.SetResourceReference(StyleProperty, "PrimaryButton");
+            p.Run.Content = "Run";
+            p.Run.SetResourceReference(StyleProperty, "SecondaryButton");
         }
     }
 }

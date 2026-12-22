@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.0
+**A new look**
+- New home screen with a live memory dial, a processor graph and your health checks in one place.
+- The same dial tracks the boost, so progress always means real finished work.
+- Calmer graphite and white design in dark and light. Blue is used only for live data.
+- New line icons, new app icon, clearer labels and more readable text.
+- The Windows 11 title bar now matches the app.
+
+**Safer by default**
+- The one-click boost no longer empties the Recycle Bin. You can turn it back on in Settings > Maintenance.
+- The Recycle Bin starts switched off in Storage Cleaner too, because emptying it is permanent.
+
+**Easier to use**
+- Animations turn off if you've turned them off in Windows.
+- A clear outline shows where you are when using the keyboard.
+- Fixed descriptions being cut off in Storage Cleaner.
+
 ## 1.0.1
 **Look and feel**
 - Smoother, macOS-style motion: springy buttons, hover-lift cards, sliding toggles, staggered entrances, animated page transitions.

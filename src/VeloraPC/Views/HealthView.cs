@@ -10,7 +10,7 @@ public sealed class HealthView : PageView
 {
     readonly StackPanel host = new();
 
-    public HealthView() : base("🩺 PC Health", "A read-only look at how your PC is doing. Nothing here changes your system.")
+    public HealthView() : base("PC Health", "A read-only look at how your PC is doing. Nothing here changes your system.")
     {
         Body.Children.Add(host);
         _ = RenderAsync();
@@ -53,24 +53,24 @@ public sealed class HealthView : PageView
         foreach (var c in checks)
         {
             var left = new StackPanel { Orientation = Orientation.Horizontal };
-            var ic = Ui.Icon(c.Emoji, 22); ic.Width = 40;
+            var ic = Ui.Icon(c.Icon, 20); ic.Width = 40;
             left.Children.Add(ic);
             var txt = new StackPanel();
             txt.Children.Add(Ui.Text(c.Name, 15, true));
             txt.Children.Add(Ui.Text(c.Detail, 13, false, "MutedBrush"));
             left.Children.Add(txt);
 
-            var card = Ui.Card(Ui.Row(left, Ui.Pill(HealthService.Label(c.Status), HealthService.BrushKey(c.Status))), 18, 14, hover: true);
+            var card = Ui.Card(Ui.Row(left, Ui.Pill(HealthService.Label(c.Status), HealthService.BrushKey(c.Status))), 18, 14);
             card.Margin = new Thickness(0, 0, 0, 10);
             host.Children.Add(card);
             Ui.FadeIn(card, 340, 14, 80 + i++ * 55);
         }
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
-        var r = Ui.Btn("REFRESH", () => _ = RenderAsync(), "SecondaryButton", 140);
+        var r = Ui.Btn("Refresh", () => _ = RenderAsync(), "SecondaryButton", 140);
         r.Margin = new Thickness(0, 0, 12, 0);
         actions.Children.Add(r);
-        actions.Children.Add(Ui.Btn("OPEN SYSTEM REPAIR", () => App.Shell.Navigate("repair"), "GhostButton"));
+        actions.Children.Add(Ui.Btn("Open System Repair", () => App.Shell.Navigate("repair"), "GhostButton"));
         host.Children.Add(actions);
     }
 }

@@ -1,6 +1,6 @@
 
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "2.0.0"
 #endif
 
 [Setup]
@@ -43,3 +43,9 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 
 [Run]
 Filename: "{app}\VeloraPC.exe"; Description: "Launch Velora PC"; Flags: nowait postinstall skipifsilent
+; After a silent in-app update, reopen Velora automatically
+Filename: "{app}\VeloraPC.exe"; Flags: nowait; Check: WizardSilent
+
+[UninstallRun]
+; Remove the optional weekly maintenance task on uninstall
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""Velora PC\Weekly Maintenance"" /F"; Flags: runhidden; RunOnceId: "RemoveMaintenanceTask"

@@ -12,7 +12,7 @@ public sealed class GameView : PageView
     readonly StackPanel host = new();
     bool highPerf;
 
-    public GameView() : base("🎮 Game Boost", "Safe Windows settings for smoother gaming. Every change can be undone.")
+    public GameView() : base("Game Boost", "Safe Windows settings for smoother gaming. Every change can be undone.")
     {
         Body.Children.Add(host);
     }
@@ -41,11 +41,11 @@ public sealed class GameView : PageView
     static Border StatusCard(string label, string value, string brush)
     {
         var sp = new StackPanel();
-        sp.Children.Add(Ui.Text(label.ToUpperInvariant(), 11.5, true, "MutedBrush"));
+        sp.Children.Add(Ui.Text(label, 13, false, "MutedBrush"));
         var v = Ui.Text(value, 22, true, brush, Ui.Display);
         v.Margin = new Thickness(0, 8, 0, 0);
         sp.Children.Add(v);
-        var c = Ui.Card(sp, 20, 16, hover: true);
+        var c = Ui.Card(sp, 20, 16);
         c.Margin = new Thickness(6);
         return c;
     }
@@ -56,8 +56,8 @@ public sealed class GameView : PageView
         var root = new StackPanel();
 
         var grid = new UniformGrid { Columns = 3, Margin = new Thickness(-6, 0, -6, 0) };
-        grid.Children.Add(StatusCard("Game Mode", st.GameMode ? "ON" : "OFF", st.GameMode ? "GoodBrush" : "WarnBrush"));
-        grid.Children.Add(StatusCard("Background capture", st.Capture ? "ON" : "OFF", st.Capture ? "WarnBrush" : "GoodBrush"));
+        grid.Children.Add(StatusCard("Game Mode", st.GameMode ? "On" : "Off", st.GameMode ? "GoodBrush" : "WarnBrush"));
+        grid.Children.Add(StatusCard("Background capture", st.Capture ? "On" : "Off", st.Capture ? "WarnBrush" : "GoodBrush"));
         grid.Children.Add(StatusCard("Power plan", st.SchemeName, "TextBrush"));
         root.Children.Add(grid);
 
@@ -78,10 +78,10 @@ public sealed class GameView : PageView
         opts.Children.Add(Ui.Row(hpText, hpSwitch));
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 22, 0, 0) };
-        var apply = Ui.Btn("APPLY RECOMMENDED", () => _ = ApplyAsync(), "PrimaryButton", 210);
+        var apply = Ui.Btn("Apply recommended", () => _ = ApplyAsync(), "PrimaryButton", 210);
         apply.Margin = new Thickness(0, 0, 12, 0);
         buttons.Children.Add(apply);
-        var restore = Ui.Btn("RESTORE ORIGINAL", () => _ = RestoreAsync(), "SecondaryButton", 190);
+        var restore = Ui.Btn("Restore original", () => _ = RestoreAsync(), "SecondaryButton", 190);
         restore.IsEnabled = GameService.HasSnapshot;
         buttons.Children.Add(restore);
         opts.Children.Add(buttons);

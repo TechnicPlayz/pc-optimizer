@@ -7,16 +7,16 @@
         FontFamily="Segoe UI Variable Text, Segoe UI">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="236"/>
+            <ColumnDefinition Width="224"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="14,22,14,16">
+            <DockPanel Margin="12,20,12,16">
                 <StackPanel x:Name="BrandPanel" DockPanel.Dock="Top"/>
                 <StackPanel x:Name="BottomPanel" DockPanel.Dock="Bottom"/>
-                <StackPanel x:Name="NavPanel" Margin="0,24,0,0"/>
+                <StackPanel x:Name="NavPanel" Margin="0,20,0,0"/>
             </DockPanel>
         </Border>
 

@@ -54,7 +54,6 @@ public static class Ui
 {
     public static readonly FontFamily BodyFont = new("Segoe UI Variable Text, Segoe UI");
     public static readonly FontFamily Display = new("Segoe UI Variable Display, Segoe UI");
-    public static readonly FontFamily Emoji = new("Segoe UI Emoji");
 
     public static Brush Res(string key) => (Brush)Application.Current.FindResource(key);
 
@@ -67,19 +66,32 @@ public static class Ui
             TextWrapping = TextWrapping.Wrap,
             FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal
         };
+        if (size < 16) t.LineHeight = Math.Round(size * 1.45);   // comfortable wrapping for body text
         t.SetResourceReference(TextBlock.ForegroundProperty, brush);
         return t;
     }
 
     public static void Fg(TextBlock t, string brush) => t.SetResourceReference(TextBlock.ForegroundProperty, brush);
 
-    public static TextBlock Icon(string emoji, double size) => new()
-    {
-        Text = emoji, FontSize = size, FontFamily = Emoji, VerticalAlignment = VerticalAlignment.Center
-    };
+    public static Glyph Icon(string name, double size, string brush = "MutedBrush") => new(name, size, brush);
 
-    public static Border Card(UIElement child, double pad = 20, double radius = 16,
-        string bg = "CardBrush", string border = "BorderBrush", bool hover = false)
+    /// <summary>False when the user turned animations off in Windows (Settings > Accessibility > Visual effects).</summary>
+    public static bool Motion => SystemParameters.ClientAreaAnimation;
+
+    static readonly Geometry MarkShape = Freeze("M 4.5 8 L 10.5 19 L 19.5 4");
+    static Geometry Freeze(string d) { var g = Geometry.Parse(d); g.Freeze(); return g; }
+
+    /// <summary>The Velora mark: a V that is also a gauge needle and a tick.</summary>
+    public static Border Mark(double size)
+    {
+        var b = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.26) };
+        b.SetResourceReference(Border.BackgroundProperty, "PrimaryBrush");
+        b.Child = new Glyph(MarkShape, size * 0.62, "OnPrimaryBrush", 3.4) { HorizontalAlignment = HorizontalAlignment.Center };
+        return b;
+    }
+
+    public static Border Card(UIElement child, double pad = 20, double radius = 14,
+        string bg = "CardBrush", string border = "BorderBrush")
     {
         var b = new Border
         {
@@ -88,7 +100,6 @@ public static class Ui
         };
         b.SetResourceReference(Border.BackgroundProperty, bg);
         b.SetResourceReference(Border.BorderBrushProperty, border);
-        if (hover) AddHover(b);
         return b;
     }
 
@@ -154,8 +165,9 @@ public static class Ui
         return n;
     }
 
-    public static void FadeIn(UIElement e, double ms = 320, double dy = 14, double delayMs = 0)
+    public static void FadeIn(UIElement e, double ms = 260, double dy = 8, double delayMs = 0)
     {
+        if (!Motion) { e.Opacity = 1; return; }
         e.Opacity = 0;
         var tt = TranslateOf(e);
         var begin = TimeSpan.FromMilliseconds(delayMs);
@@ -163,25 +175,6 @@ public static class Ui
             new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(ms)) { BeginTime = begin, EasingFunction = Ease });
         tt.BeginAnimation(TranslateTransform.YProperty,
             new DoubleAnimation(dy, 0, TimeSpan.FromMilliseconds(ms + 160)) { BeginTime = begin, EasingFunction = Ease });
-    }
-
-    /// <summary>Card lifts slightly and gains a soft shadow on hover.</summary>
-    public static void AddHover(Border card, double lift = 3)
-    {
-        var tt = TranslateOf(card);
-        var shadow = new DropShadowEffect { BlurRadius = 26, ShadowDepth = 7, Direction = 270, Opacity = 0, Color = Colors.Black };
-        card.Effect = shadow;
-        card.MouseEnter += (_, _) =>
-        {
-            tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-lift, TimeSpan.FromMilliseconds(240)) { EasingFunction = Ease });
-            shadow.BeginAnimation(DropShadowEffect.OpacityProperty,
-                new DoubleAnimation(ThemeService.IsDark ? 0.5 : 0.16, TimeSpan.FromMilliseconds(240)));
-        };
-        card.MouseLeave += (_, _) =>
-        {
-            tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300)) { EasingFunction = Ease });
-            shadow.BeginAnimation(DropShadowEffect.OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300)));
-        };
     }
 
     /// <summary>Honest indeterminate indicator for work whose length is unknown (never shows a fake percentage).</summary>
@@ -202,17 +195,17 @@ public static class Ui
     public static Border ErrorPanel(string message, Action retry)
     {
         var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-        var icon = Icon("⚠️", 34); icon.HorizontalAlignment = HorizontalAlignment.Center;
+        var icon = Icon("warn", 34, "WarnBrush"); icon.HorizontalAlignment = HorizontalAlignment.Center;
         sp.Children.Add(icon);
         var h = Text("We couldn't complete this operation.", 18, true, "TextBrush", Display);
         h.TextAlignment = TextAlignment.Center; h.Margin = new Thickness(0, 12, 0, 6);
         sp.Children.Add(h);
         var m = Text(message, 14, false, "MutedBrush"); m.TextAlignment = TextAlignment.Center; m.MaxWidth = 420;
         sp.Children.Add(m);
-        var b = Btn("TRY AGAIN", retry, "PrimaryButton", 150);
+        var b = Btn("Try again", retry, "PrimaryButton", 150);
         b.Margin = new Thickness(0, 18, 0, 0);
         sp.Children.Add(b);
-        return Card(sp, 32, 18);
+        return Card(sp, 32);
     }
 
     public static Grid Row(UIElement left, UIElement right)
@@ -263,6 +256,96 @@ public sealed class CircularProgress : FrameworkElement
     }
 }
 
+/// <summary>
+/// Velora's signature: a speedometer made of ticks. The lit part is always a real, measured value.
+/// </summary>
+public sealed class Dial : FrameworkElement
+{
+    const int Ticks = 61;
+    const double Sweep = 270;
+
+    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
+        nameof(Value), typeof(double), typeof(Dial),
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+
+    public void To(double value, double ms = 600)
+    {
+        value = Math.Clamp(value, 0, 1);
+        if (!Ui.Motion) { BeginAnimation(ValueProperty, null); Value = value; return; }
+        BeginAnimation(ValueProperty, new DoubleAnimation(value, TimeSpan.FromMilliseconds(ms)) { EasingFunction = Ui.Ease });
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        double r = Math.Min(ActualWidth, ActualHeight) / 2 - 2;
+        if (r <= 10) return;
+        var c = new Point(ActualWidth / 2, ActualHeight / 2);
+        var off = TryFindResource("TrackBrush") as Brush ?? Brushes.Gray;
+        var on = TryFindResource("AccentBrush") as Brush ?? Brushes.DodgerBlue;
+        var tip = TryFindResource("TextBrush") as Brush ?? Brushes.White;
+        double w = Math.Max(2, r / 42);
+        double pos = Math.Clamp(Value, 0, 1) * (Ticks - 1);
+        int head = (int)Math.Round(pos);
+
+        for (int i = 0; i < Ticks; i++)
+        {
+            double a = (-Sweep / 2 + Sweep * i / (Ticks - 1)) * Math.PI / 180;
+            bool major = i % 10 == 0, isHead = i == head;
+            double inner = r * (isHead ? 0.80 : major ? 0.85 : 0.89);
+            var dir = new Vector(Math.Sin(a), -Math.Cos(a));
+            var pen = new Pen(isHead ? tip : i < head ? on : off, isHead ? w * 1.5 : w)
+            { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            dc.DrawLine(pen, c + dir * inner, c + dir * r);
+        }
+    }
+}
+
+/// <summary>Live line of the last minute of readings (0-100). Draws only values that were really measured.</summary>
+public sealed class Sparkline : FrameworkElement
+{
+    const int Max = 60;
+    static readonly List<double> Empty = new();
+    readonly List<double> data;
+
+    public Sparkline(List<double>? shared = null) { data = shared ?? new List<double>(Empty); }
+
+    public void Push(double v)
+    {
+        data.Add(Math.Clamp(v, 0, 100));
+        if (data.Count > Max) data.RemoveAt(0);
+        InvalidateVisual();
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        double w = ActualWidth, h = ActualHeight;
+        var line = TryFindResource("AccentBrush") as Brush ?? Brushes.DodgerBlue;
+        var soft = TryFindResource("AccentSoftBrush") as Brush ?? Brushes.Transparent;
+        var grid = TryFindResource("TrackBrush") as Brush ?? Brushes.Gray;
+        dc.DrawLine(new Pen(grid, 1), new Point(0, h - 0.5), new Point(w, h - 0.5));
+        if (data.Count < 2) return;
+
+        Point At(int i) => new(w - (data.Count - 1 - i) * w / (Max - 1), h - 2 - data[i] / 100 * (h - 6));
+        var g = new StreamGeometry();
+        using (var s = g.Open())
+        {
+            s.BeginFigure(At(0), false, false);
+            for (int i = 1; i < data.Count; i++) s.LineTo(At(i), true, true);
+        }
+        var area = new StreamGeometry();
+        using (var s = area.Open())
+        {
+            s.BeginFigure(new Point(At(0).X, h), true, true);
+            for (int i = 0; i < data.Count; i++) s.LineTo(At(i), false, false);
+            s.LineTo(new Point(w, h), false, false);
+        }
+        dc.DrawGeometry(soft, null, area);
+        dc.DrawGeometry(null, new Pen(line, 1.75) { LineJoin = PenLineJoin.Round, EndLineCap = PenLineCap.Round }, g);
+    }
+}
+
 /// <summary>Base for every screen: consistent header, scrolling, spacing and lifecycle hooks.</summary>
 public abstract class PageView : UserControl
 {
@@ -270,10 +353,10 @@ public abstract class PageView : UserControl
 
     protected PageView(string? title, string? subtitle)
     {
-        var root = new StackPanel { Margin = new Thickness(40, 32, 40, 40), MaxWidth = 1000 };
+        var root = new StackPanel { Margin = new Thickness(40, 34, 40, 40), MaxWidth = 960 };
         if (!string.IsNullOrEmpty(title))
         {
-            root.Children.Add(Ui.Text(title, 30, true, "TextBrush", Ui.Display));
+            root.Children.Add(Ui.Text(title, 28, true, "TextBrush", Ui.Display));
             if (!string.IsNullOrEmpty(subtitle))
             {
                 var s = Ui.Text(subtitle, 14.5, false, "MutedBrush");

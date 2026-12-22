@@ -15,7 +15,7 @@ public sealed class SettingsView : PageView
     readonly ProgressRow updateProgress = new(8) { Visibility = Visibility.Collapsed };
     readonly TextBlock updateNotes = Ui.Text("", 12.5, false, "MutedBrush");
 
-    public SettingsView() : base("⚙️ Settings", "Make Velora work the way you like.")
+    public SettingsView() : base("Settings", "Make Velora work the way you like.")
     {
         var s = Config.Current;
 
@@ -43,6 +43,10 @@ public sealed class SettingsView : PageView
             {
                 s.ConfirmCleanup = on; Config.Save(); return true;
             })),
+            Setting("Empty the Recycle Bin during a boost", "Off by default, because emptying it is permanent.", Switch(s.BoostEmptiesBin, on =>
+            {
+                s.BoostEmptiesBin = on; Config.Save(); return true;
+            })),
             Setting("Automatic maintenance", "Runs a safe boost every Sunday at 12:00 while you're signed in.", SwitchAsync(s.AutoMaintenance, async on =>
             {
                 var ok = await StartupService.SetAutoMaintenanceAsync(on);
@@ -65,7 +69,7 @@ public sealed class SettingsView : PageView
         {
             s.AutoCheckUpdates = on; Config.Save(); return true;
         })));
-        var check = Ui.Btn("CHECK FOR UPDATES", () => _ = CheckAsync(), "SecondaryButton", 200);
+        var check = Ui.Btn("Check for updates", () => _ = CheckAsync(), "SecondaryButton", 200);
         check.HorizontalAlignment = HorizontalAlignment.Left;
         check.Margin = new Thickness(0, 12, 0, 0);
         upd.Children.Add(check);
@@ -82,9 +86,9 @@ public sealed class SettingsView : PageView
 
         // Logs
         var logs = new StackPanel { Orientation = Orientation.Horizontal };
-        var viewLogs = Ui.Btn("VIEW LOGS", OpenLogs, "SecondaryButton", 150); viewLogs.Margin = new Thickness(0, 0, 12, 0);
+        var viewLogs = Ui.Btn("View logs", OpenLogs, "SecondaryButton", 150); viewLogs.Margin = new Thickness(0, 0, 12, 0);
         logs.Children.Add(viewLogs);
-        logs.Children.Add(Ui.Btn("EXPORT LOGS", ExportLogs, "SecondaryButton", 150));
+        logs.Children.Add(Ui.Btn("Export logs", ExportLogs, "SecondaryButton", 150));
         Section("Logs", logs);
 
         // About
@@ -93,10 +97,10 @@ public sealed class SettingsView : PageView
         var tag = Ui.Text(Branding.Tagline, 13, false, "MutedBrush"); tag.Margin = new Thickness(0, 4, 0, 12);
         about.Children.Add(tag);
         about.Children.Add(Ui.Text("Free and open-source software (MIT License). Provided as-is, with no warranty.", 13, false, "MutedBrush"));
-        var agreement = Ui.Btn("READ THE USER AGREEMENT", () => Open(Branding.AgreementUrl), "GhostButton");
+        var agreement = Ui.Btn("Read the user agreement", () => Open(Branding.AgreementUrl), "GhostButton");
         agreement.HorizontalAlignment = HorizontalAlignment.Left; agreement.Margin = new Thickness(-18, 4, 0, 0);
         about.Children.Add(agreement);
-        var support = Ui.Btn("GET SUPPORT", () => Open(Branding.SupportUrl), "GhostButton");
+        var support = Ui.Btn("Get support", () => Open(Branding.SupportUrl), "GhostButton");
         support.HorizontalAlignment = HorizontalAlignment.Left; support.Margin = new Thickness(-18, 8, 0, 0);
         about.Children.Add(support);
         Section("About", about);
@@ -196,12 +200,12 @@ public sealed class SettingsView : PageView
         }
         if (info.AssetUrl != null)
         {
-            var install = Ui.Btn("DOWNLOAD & INSTALL", () => _ = InstallAsync(info), "PrimaryButton", 220);
+            var install = Ui.Btn("Download and install", () => _ = InstallAsync(info), "PrimaryButton", 220);
             install.Margin = new Thickness(0, 0, 10, 0);
             updateActions.Children.Add(install);
         }
         if (info.Url != null)
-            updateActions.Children.Add(Ui.Btn("VIEW RELEASE", () => Open(info.Url), "SecondaryButton", 160));
+            updateActions.Children.Add(Ui.Btn("View release", () => Open(info.Url), "SecondaryButton", 160));
     }
 
     async Task InstallAsync(UpdateInfo info)

@@ -118,6 +118,8 @@ public static class BoostService
                 var scanP = new Progress<TaskProgress>(t =>
                     progress?.Report(new BoostEvent(2, StepState.Running, "Scanning…", Math.Min(1.0, (2 + 0.3 * t.Fraction) / total), t.Message)));
                 var cats = await Cleanup.ScanAsync(scanP, ct);
+                foreach (var c in cats)
+                    if (c.Id == "bin") c.Selected = Config.Current.BoostEmptiesBin;   // never by surprise
                 long avail = cats.Where(c => c.Selected).Sum(c => c.Bytes);
                 if (avail < MinWorthCleaning)
                     return (StepState.Skipped, $"Only {Fmt.Bytes(avail)}", $"Storage cleanup skipped — only {Fmt.Bytes(avail)} to clean");
@@ -203,7 +205,7 @@ public static class BoostService
                 Config.Current.LastBoostUtc = DateTime.UtcNow;
                 Config.Save();
                 var summary = $"{Fmt.Bytes(r.BytesCleaned)} cleaned · {Fmt.Bytes(r.MemoryFreed)} memory freed · {r.TasksCompleted} task(s)";
-                HistoryStore.Add("boost", "ULTRA ULTRA FAST PC", summary, r.Details.ToString());
+                HistoryStore.Add("boost", "Ultra Ultra Fast PC", summary, r.Details.ToString());
                 Logger.Info($"Boost finished in {(DateTime.UtcNow - started).TotalSeconds:0.0}s: {summary}");
                 return Task.FromResult((StepState.Done, "Finished", "Results saved to History"));
             });

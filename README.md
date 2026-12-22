@@ -4,8 +4,8 @@
 
 # Velora PC
 
-**One click. Full PC optimization.**
-A clean, fast, honest all-in-one PC maintenance app for Windows 10 & 11.
+**Honest PC care for Windows 10 and 11.**
+One button. Real work. Real numbers.
 
 [![Build](https://github.com/TechnicPlayz/pc-optimizer/actions/workflows/build.yml/badge.svg)](https://github.com/TechnicPlayz/pc-optimizer/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/TechnicPlayz/pc-optimizer?display_name=tag&color=5B8CFF)](https://github.com/TechnicPlayz/pc-optimizer/releases/latest)
@@ -26,9 +26,9 @@ Most "PC boosters" invent scary scores and fake progress bars. Velora does the o
 
 | | Feature | What you get |
 |---|---|---|
-| 🚀 | **ULTRA ULTRA FAST PC** | One-click boost: memory, temp cleanup, Windows health check, safe power and gaming settings. Each step runs only if needed. |
+| 🚀 | **Ultra Ultra Fast PC** | One-click boost: memory, temp cleanup, Windows health check, safe power and gaming settings. Each step runs only if needed. |
 | ⚡ | **RAM Boost** | Frees memory apps aren't using. Shows real before/after numbers. |
-| 🧹 | **Storage Cleaner** | Scans temp files, browser caches, Recycle Bin and safe Windows leftovers. Review every item and its biggest files, then clean. Only system cache locations are touched. |
+| 🧹 | **Storage Cleaner** | Scans temp files, browser caches and safe Windows leftovers. The Recycle Bin is optional and off by default. Review every item and its biggest files, then clean. Only system cache locations are touched. |
 | 🎮 | **Game Boost** | Game Mode, background capture and power plan. Original settings are saved and restorable. |
 | 🩺 | **PC Health** | Read-only checks: storage, memory, uptime, restart state, startup apps, network, Windows integrity. |
 | 🔧 | **System Repair** | SFC and DISM (Check / Scan / Restore) explained in plain language with live progress. |
@@ -37,7 +37,7 @@ Most "PC boosters" invent scary scores and fake progress bars. Velora does the o
 
 ## Our promises
 
-- ✅ **Never deletes personal files.** Only a fixed list of system cache folders is cleaned.
+- ✅ **Never deletes personal files.** Only a fixed list of system cache folders is cleaned, and the Recycle Bin is off by default.
 - ✅ **Never disables Windows Defender or any security feature.**
 - ✅ **Never kills processes.** Heavy apps are only *recommended* to you.
 - ✅ **No fake progress, no fake scan results, no invented problems.**
@@ -56,19 +56,18 @@ Updates are built in: **Settings → Updates**, or the banner on the Dashboard. 
 
 ## Screenshots
 
-<!-- After your first run, take screenshots and save them in docs/screenshots/, then replace this comment with:
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" width="48%">
-  <img src="docs/screenshots/boost-complete.png" width="48%">
+  <img src="docs/screenshots/home-dark.png" width="49%" alt="Home screen in dark mode">
+  <img src="docs/screenshots/boost.png" width="49%" alt="A boost in progress">
+  <img src="docs/screenshots/home-light.png" width="49%" alt="Home screen in light mode">
+  <img src="docs/screenshots/results.png" width="49%" alt="Boost results">
 </p>
--->
-Screenshots coming with the first release.
 
 ## How the boost works
 
 1. **Check system** - measures RAM and storage.
 2. **Optimize memory** - trims unused app memory *(skipped if memory is already plentiful)*.
-3. **Clean storage** - the same Storage Cleaner engine: temp folders, browser caches, Recycle Bin, safe Windows leftovers *(skipped if under 50 MB)*.
+3. **Clean storage** - the same Storage Cleaner engine: temp folders, browser caches and safe Windows leftovers. The Recycle Bin is left alone unless you turn it on *(skipped if under 50 MB)*.
 4. **Check Windows health** - fast DISM check *(needs admin; skipped if checked in the last 3 days)*.
 5. **Safe optimizations** - fixes *Power saver* while plugged in; lists heavy background apps.
 6. **Gaming settings** - Game Mode on, background capture off *(skipped if already set)*.
@@ -88,7 +87,7 @@ BUILD.bat
 
 Output: `publish\VeloraPC.exe`. To also build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) first; `BUILD.bat` will run it automatically.
 
-Or let GitHub do it: every push runs the **Build Velora PC** workflow and uploads the EXE and installer as artifacts. Pushing a tag like `v1.0.1` publishes them on the Releases page. Full walkthrough: [docs/GITHUB_GUIDE.md](docs/GITHUB_GUIDE.md).
+Or let GitHub do it: every push runs the **Build Velora PC** workflow and uploads the EXE and installer as artifacts. Pushing a tag like `v2.0.0` publishes them on the Releases page. Full walkthrough: [docs/GITHUB_GUIDE.md](docs/GITHUB_GUIDE.md).
 
 ## Project structure
 
@@ -115,4 +114,4 @@ Found a problem? [Open an issue](https://github.com/TechnicPlayz/pc-optimizer/is
 
 ## License
 
-Velora PC is free and open source under the [MIT License](LICENSE). The plain-English [User Agreement](EULA.txt) explains what the app does on your PC.
+Velora PC is free and open source under the [MIT License](LICENSE). Icons are from [Lucide](https://lucide.dev) ([ISC](THIRD-PARTY.txt)). The plain-English [User Agreement](EULA.txt) explains what the app does on your PC.
